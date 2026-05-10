@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedBeats</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,500;0,700;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --card: #0f0f0f;
+  --border: #1a1a1a;
+  --border2: #222222;
+  --gold: #f5c842;
+  --gold2: #c99a1a;
+  --white: #ffffff;
+  --dim: #555555;
+  --dimmer: #222222;
+  --green: #4ade80;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --text: #e5e5e5;
+  --r: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 30px 20px 80px;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wm {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.6rem;
+  letter-spacing: 4px;
+  line-height: 1;
+  color: var(--white);
+}
+
+.wm span { color: var(--gold); }
+
+.wm-sub {
+  font-size: .57rem;
+  color: var(--dim);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 4px;
+  font-weight: 300;
+}
+
+.htags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .57rem;
+  padding: 3px 9px;
+  border-radius: 100px;
+  background: #111;
+  border: 1px solid var(--border2);
+  color: var(--dim);
+}
+
+.tag.g { border-color: rgba(245,200,66,.3); color: var(--gold); background: rgba(245,200,66,.05); }
+.tag.b { border-color: rgba(96,165,250,.3); color: var(--blue); background: rgba(96,165,250,.05); }
+
+/* ── GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 14px;
+  align-items: start;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+}
+
+.slabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .56rem;
+  color: var(--dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slabel::before {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: var(--gold);
+  opacity: .6;
+}
+
+/* ── NOW PLAYING STRIP ── */
+.now-strip {
+  background: #0a0a0a;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.np-info { flex: 1; min-width: 0; }
+
+.np-now {
+  font-size: .56rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold2);
+  font-weight: 700;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.np-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: blink 1.4s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.15} }
+
+.np-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.55rem;
+  letter-spacing: 2px;
+  color: var(--white);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.np-artist {
+  font-size: .73rem;
+  color: var(--dim);
+  font-style: italic;
+  font-weight: 300;
+  margin-top: 1px;
+}
+
+.np-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* PROGRESS */
+.prog-wrap {
+  width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prog-track {
+  flex: 1;
+  height: 2px;
+  background: var(--border2);
+  border-radius: 1px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 1px;
+  width: 0%;
+  transition: width .4s linear;
+}
+
+.prog-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .58rem;
+  color: var(--dim);
+}
+
+/* CONTROLS */
+.ctrls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ctrl {
+  background: none;
+  border: none;
+  color: var(--dim);
+  cursor: pointer;
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  font-size: .85rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+
+.ctrl:hover { color: var(--white); background: var(--border2); }
+
+.ctrl.play {
+  width: 36px; height: 36px;
+  background: var(--gold);
+  color: #000;
+  border-radius: 50%;
+  font-size: .9rem;
+  box-shadow: 0 0 16px rgba(245,200,66,.25);
+}
+
+.ctrl.play:hover { background: #ffe066; box-shadow: 0 0 22px rgba(245,200,66,.4); transform: scale(1.06); }
+
+/* ── INPUTS ── */
+.add-row { display: flex; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; }
+
+.inp {
+  flex: 1;
+  min-width: 100px;
+  background: #000;
+  border: 1px solid var(--border2);
+  border-radius: 9px;
+  padding: 9px 13px;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .78rem;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.inp:focus { border-color: rgba(245,200,66,.5); }
+.inp::placeholder { color: #333; }
+
+.btn {
+  background: var(--gold);
+  border: none;
+  border-radius: 9px;
+  padding: 9px 16px;
+  color: #000;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+
+.btn:hover { background: #ffe066; transform: translateY(-1px); }
+
+.btn.ghost {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--dim);
+}
+
+.btn.ghost:hover { border-color: var(--red); color: var(--red); transform: none; }
+.btn.ghost.gr:hover { border-color: var(--green); color: var(--green); }
+
+.act-row { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; }
+
+/* ── LINKED LIST ── */
+.ll-scroll { overflow-x: auto; padding-bottom: 6px; }
+
+.ll-nodes {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+  padding: 24px 4px 10px;
+}
+
+/* NODE */
+.nw { display: flex; align-items: center; position: relative; }
+
+.node {
+  width: 110px;
+  background: #000;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 12px 10px 10px;
+  cursor: pointer;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+
+.node:hover {
+  border-color: rgba(245,200,66,.4);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.8), 0 0 0 1px rgba(245,200,66,.1);
+}
+
+.node.active {
+  border-color: var(--gold);
+  background: rgba(245,200,66,.04);
+  box-shadow: 0 0 24px rgba(245,200,66,.12);
+  transform: translateY(-4px);
+}
+
+.node.tglow {
+  border-color: var(--blue);
+  box-shadow: 0 0 22px rgba(96,165,250,.3);
+  animation: tg .5s ease;
+}
+
+@keyframes tg {
+  0% { transform: scale(.97) translateY(0); }
+  50% { transform: scale(1.04) translateY(-7px); }
+  100% { transform: scale(1) translateY(-4px); }
+}
+
+.node.pop { animation: popin .35s cubic-bezier(.175,.885,.32,1.275); }
+
+@keyframes popin {
+  0% { opacity: 0; transform: scale(.7) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(-4px); }
+}
+
+.nidx {
+  position: absolute;
+  top: 6px; right: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .48rem;
+  color: #2a2a2a;
+  font-weight: 700;
+}
+
+.node.active .nidx { color: rgba(245,200,66,.5); }
+
+.nsong {
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nartist {
+  font-size: .58rem;
+  color: var(--dim);
+  text-align: center;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ndur {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .55rem;
+  color: rgba(245,200,66,.5);
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* HEAD PIN */
+.headpin {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .5rem;
+  color: var(--green);
+  letter-spacing: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.headpin::after { content: '▾'; font-size: 9px; line-height: 1; }
+
+/* ARROW */
+.narr { display: flex; align-items: center; padding: 0 1px; }
+
+.asv { width: 38px; height: 14px; overflow: visible; }
+.asv line { stroke: #282828; stroke-width: 1.5; transition: stroke .3s; }
+.asv polygon { fill: #282828; transition: fill .3s; }
+.asv.lit line { stroke: var(--blue); }
+.asv.lit polygon { fill: var(--blue); }
+
+.nullbox {
+  padding: 4px 8px;
+  border: 1px dashed #222;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .5rem;
+  color: #2a2a2a;
+  margin-left: 2px;
+}
+
+/* OP LOG */
+.oplog {
+  margin-top: 12px;
+  background: #050505;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .61rem;
+  color: #444;
+  min-height: 34px;
+  line-height: 1.5;
+}
+
+.oplog .ok { color: var(--green); }
+.oplog .inf { color: var(--gold); }
+.oplog .warn { color: var(--red); }
+
+/* ── HASH TABLE ── */
+.hs-row { display: flex; gap: 7px; margin-bottom: 10px; }
+
+.hbuckets {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.hbr {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #050505;
+  border: 1px solid transparent;
+  transition: all .25s;
+}
+
+.hbr.filled {
+  border-color: #1e1e1e;
+  background: #080808;
+}
+
+.hbr.hit {
+  border-color: rgba(245,200,66,.4);
+  background: rgba(245,200,66,.04);
+  box-shadow: 0 0 12px rgba(245,200,66,.08);
+  animation: hf .35s ease;
+}
+
+@keyframes hf { 0%{transform:scaleX(.95)} 100%{transform:scaleX(1)} }
+
+.hidx {
+  width: 22px; height: 22px;
+  border-radius: 5px;
+  background: #0a0a0a;
+  border: 1px solid #1a1a1a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .55rem;
+  color: #333;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.hbr.filled .hidx { color: rgba(245,200,66,.6); border-color: #2a2a2a; }
+
+.hbc { flex: 1; }
+.hartist { font-size: .67rem; color: var(--text); font-weight: 500; }
+.hmeta { font-family: 'JetBrains Mono', monospace; font-size: .53rem; color: var(--dim); margin-top: 1px; }
+.hempty { font-size: .57rem; color: #222; font-style: italic; }
+
+.sbadge {
+  margin-top: 7px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem;
+  display: none;
+}
+
+.sbadge.show { display: block; }
+.sbadge.found { background: rgba(74,222,128,.06); border: 1px solid rgba(74,222,128,.2); color: var(--green); }
+.sbadge.miss { background: rgba(248,113,113,.06); border: 1px solid rgba(248,113,113,.18); color: var(--red); }
+
+/* ── RIGHT COLUMN ── */
+.rcol { display: flex; flex-direction: column; gap: 12px; }
+
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+
+.stat {
+  background: #000;
+  border: 1px solid var(--border2);
+  border-radius: 11px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.sn {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.65rem;
+  letter-spacing: 2px;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.sn.gd { color: var(--gold); }
+.sn.bl { color: var(--blue); }
+.sn.gr { color: var(--green); }
+.sn.wh { color: var(--white); }
+.sl { font-size: .52rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+
+.travbtn {
+  width: 100%;
+  padding: 11px;
+  background: rgba(245,200,66,.07);
+  border: 1px solid rgba(245,200,66,.2);
+  border-radius: 10px;
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: .92rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all .2s;
+  margin-bottom: 7px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.travbtn:hover { background: rgba(245,200,66,.12); box-shadow: 0 0 18px rgba(245,200,66,.1); }
+.travbtn:disabled { opacity: .3; cursor: not-allowed; }
+
+.rstbtn {
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  color: var(--dim);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.rstbtn:hover { border-color: var(--red); color: var(--red); }
+
+/* QUEUE */
+.qlist { display: flex; flex-direction: column; gap: 3px; max-height: 210px; overflow-y: auto; }
+
+.qi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #050505;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.qi:hover { border-color: var(--border2); background: #0a0a0a; }
+.qi.active { border-color: rgba(245,200,66,.25); background: rgba(245,200,66,.04); }
+
+.qnum {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  background: #0a0a0a;
+  border: 1px solid var(--border2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .54rem;
+  color: var(--dim);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.qi.active .qnum { background: var(--gold); color: #000; border-color: var(--gold); }
+
+.qtitle { flex: 1; font-size: .68rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qartist { font-size: .57rem; color: var(--dim); white-space: nowrap; }
+
+/* ── HOW IT WORKS ── */
+.how-w { margin-top: 2px; }
+
+.how-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0a0a0a;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .76rem;
+  font-weight: 500;
+  transition: all .2s;
+  text-align: left;
+}
+
+.how-btn:hover { border-color: rgba(245,200,66,.25); background: rgba(245,200,66,.02); }
+.chev { transition: transform .3s; color: var(--dim); font-style: normal; font-size: .65rem; }
+.how-btn.open .chev { transform: rotate(180deg); }
+
+.how-bd { overflow: hidden; max-height: 0; transition: max-height .4s cubic-bezier(.4,0,.2,1); }
+.how-bd.open { max-height: 900px; }
+
+.how-c {
+  padding: 14px;
+  border: 1px solid var(--border2);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  background: #050505;
+}
+
+.ht-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: .85rem;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 8px;
+  margin-top: 14px;
+}
+
+.ht-title:first-child { margin-top: 0; }
+
+.hstep { display: flex; gap: 9px; margin-bottom: 6px; align-items: flex-start; }
+
+.hsnum {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: rgba(245,200,66,.1);
+  border: 1px solid rgba(245,200,66,.25);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .48rem;
+  color: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-weight: 700;
+}
+
+.hstxt { font-size: .68rem; color: var(--dim); line-height: 1.65; }
+.hstxt code { font-family: 'JetBrains Mono', monospace; font-size: .62rem; color: var(--blue); background: rgba(96,165,250,.07); padding: 0 4px; border-radius: 3px; }
+.hstxt strong { color: var(--text); }
+
+.cxgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 8px; }
+
+.cxc {
+  background: #000;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  padding: 6px 7px;
+  font-size: .57rem;
+  text-align: center;
+}
+
+.cxop { color: var(--dim); margin-bottom: 2px; }
+.cxv { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+.cxv.o1 { color: var(--green); }
+.cxv.on { color: var(--blue); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 2px; }
+
+@media (max-width: 780px) {
+  .grid { grid-template-columns: 1fr; }
+  header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .np-right { flex-direction: row; align-items: center; }
+  .prog-wrap { width: 120px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="wm">Linked<span>Beats</span></div>
+      <div class="wm-sub">Interactive DSA Music Visualizer</div>
+    </div>
+  </header>
+
+  <!-- NOW PLAYING STRIP -->
+  <div class="now-strip">
+    <div class="np-info">
+      <div class="np-now"><span class="np-dot" id="npDot"></span> Now Playing</div>
+      <div class="np-title" id="npTitle">Blinding Lights</div>
+      <div class="np-artist" id="npArtist">The Weeknd</div>
+    </div>
+    <div class="np-right">
+      <div class="prog-wrap">
+        <span class="prog-time" id="te">0:00</span>
+        <div class="prog-track" id="pt" onclick="seekClick(event)">
+          <div class="prog-fill" id="pf"></div>
+        </div>
+        <span class="prog-time" id="td">3:20</span>
+      </div>
+      <div class="ctrls">
+        <button class="ctrl" onclick="prevSong()" title="Prev">⏮</button>
+        <button class="ctrl play" id="pb" onclick="togglePlay()">⏸</button>
+        <button class="ctrl" onclick="nextSong()" title="Next">⏭</button>
+        <button class="ctrl" onclick="shuffleSongs()" title="Shuffle" style="font-size:.8rem">⇌</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div>
+
+      <!-- LINKED LIST -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="slabel">Singly Linked List — Playlist</div>
+        <div class="add-row">
+          <input class="inp" id="it" placeholder="Song name…" />
+          <input class="inp" id="ia" placeholder="Artist…" style="max-width:120px" />
+          <button class="btn" onclick="addSong()">+ Add Node</button>
+        </div>
+        <div class="act-row">
+          <button class="btn ghost gr" onclick="traverseAll()">▶ Traverse</button>
+          <button class="btn ghost" onclick="removeActive()">✕ Remove Node</button>
+        </div>
+        <div class="ll-scroll">
+          <div class="ll-nodes" id="lln"></div>
+        </div>
+        <div class="oplog" id="ol"><span class="inf">// List initialized. Click a node to select it.</span></div>
+      </div>
+
+      <!-- HASH TABLE -->
+      <div class="card">
+        <div class="slabel">Hash Table — Artist → Bucket</div>
+        <div class="hs-row">
+          <input class="inp" id="hts" placeholder="Search artist…" />
+          <button class="btn ghost gr" onclick="htLookup()" style="border-color:rgba(74,222,128,.25);color:var(--green)">⌕ Find</button>
+        </div>
+        <div class="sbadge" id="sb"></div>
+        <div class="hbuckets" id="hb"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="rcol">
+
+      <!-- STATS -->
+      <div class="card">
+        <div class="slabel">Live Stats</div>
+        <div class="sgrid">
+          <div class="stat"><div class="sn gd" id="sn">5</div><div class="sl">Songs</div></div>
+          <div class="stat"><div class="sn bl" id="sc">0</div><div class="sl">Index</div></div>
+          <div class="stat"><div class="sn gr" id="sbk">0</div><div class="sl">HT Buckets</div></div>
+          <div class="stat"><div class="sn wh" id="so">0</div><div class="sl">Operations</div></div>
+        </div>
+        <button class="travbtn" id="tb" onclick="traverseAll()">⟶ Animate Traversal</button>
+        <button class="rstbtn" onclick="resetAll()">↺ Reset Playlist</button>
+      </div>
+
+      <!-- QUEUE -->
+      <div class="card">
+        <div class="slabel">Up Next</div>
+        <div class="qlist" id="ql"></div>
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <div class="how-w">
+        <button class="how-btn" id="hwb" onclick="toggleHow()">
+          <span>❓ How does this work?</span>
+          <span class="chev">▼</span>
+        </button>
+        <div class="how-bd" id="hwbd">
+          <div class="how-c">
+
+            <div class="ht-title">🔗 Singly Linked List</div>
+            <div class="hstep">
+              <div class="hsnum">1</div>
+              <div class="hstxt">Each song is a <strong>Node</strong> with song data and a <code>next</code> pointer to the following node in the list.</div>
+            </div>
+            <div class="hstep">
+              <div class="hsnum">2</div>
+              <div class="hstxt">The list starts at <code>head</code>. To reach song #4, traverse: <code>node.next</code> four times — no random access.</div>
+            </div>
+            <div class="hstep">
+              <div class="hsnum">3</div>
+              <div class="hstxt"><strong>Insert tail:</strong> walk to last node → <code>last.next = newNode</code>. Costs <code>O(n)</code>.</div>
+            </div>
+            <div class="hstep">
+              <div class="hsnum">4</div>
+              <div class="hstxt"><strong>Delete:</strong> <code>prev.next = node.next</code> — re-links the chain, removing that node.</div>
+            </div>
+
+            <div class="ht-title">🗂 Hash Table</div>
+            <div class="hstep">
+              <div class="hsnum">1</div>
+              <div class="hstxt">Artist names are hashed into 10 buckets. The hash function converts a name into a bucket number (0–9).</div>
+            </div>
+            <div class="hstep">
+              <div class="hsnum">2</div>
+              <div class="hstxt"><strong>Lookup:</strong> compute <code>hash(artist)</code> → jump directly to that bucket → result in <code>O(1)</code> avg time.</div>
+            </div>
+            <div class="hstep">
+              <div class="hsnum">3</div>
+              <div class="hstxt">Two artists in the same bucket = <strong>collision</strong>, handled by chaining (a list inside the bucket).</div>
+            </div>
+
+            <div class="ht-title">⏱ Time Complexity</div>
+            <div class="cxgrid">
+              <div class="cxc"><div class="cxop">LL Insert</div><div class="cxv on">O(n)</div></div>
+              <div class="cxc"><div class="cxop">LL Search</div><div class="cxv on">O(n)</div></div>
+              <div class="cxc"><div class="cxop">HT Lookup</div><div class="cxv o1">O(1)</div></div>
+              <div class="cxc"><div class="cxop">LL Delete</div><div class="cxv on">O(n)</div></div>
+              <div class="cxc"><div class="cxop">Traverse</div><div class="cxv on">O(n)</div></div>
+              <div class="cxc"><div class="cxop">HT Insert</div><div class="cxv o1">O(1)</div></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA STRUCTURES ──
+class SongNode {
+  constructor(t, a, d) { this.title=t; this.artist=a; this.dur=d; this.next=null; }
+}
+
+class LinkedList {
+  constructor() { this.head=null; this.size=0; }
+  append(t,a,d) {
+    const n=new SongNode(t,a,d);
+    if(!this.head) this.head=n;
+    else { let c=this.head; while(c.next) c=c.next; c.next=n; }
+    this.size++;
+  }
+  removeAt(i) {
+    if(i<0||i>=this.size) return;
+    if(i===0) { this.head=this.head.next; }
+    else { let c=this.head; for(let k=0;k<i-1;k++) c=c.next; c.next=c.next.next; }
+    this.size--;
+  }
+  toArr() { const a=[]; let c=this.head; while(c){a.push(c);c=c.next;} return a; }
+  swap(i,j) {
+    const a=this.toArr(); if(!a[i]||!a[j]) return;
+    [a[i].title,a[j].title]=[a[j].title,a[i].title];
+    [a[i].artist,a[j].artist]=[a[j].artist,a[i].artist];
+    [a[i].dur,a[j].dur]=[a[j].dur,a[i].dur];
+  }
+}
+
+class HashTable {
+  constructor() { this.b=Array.from({length:10},()=>[]); }
+  hash(k) { let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))%10; return h; }
+  set(k,v) { const i=this.hash(k); const e=this.b[i].find(x=>x[0]===k); if(e) e[1]=v; else this.b[i].push([k,v]); return i; }
+  get(k) { const i=this.hash(k); const e=this.b[i].find(x=>x[0]===k); return e?{val:e[1],bucket:i}:null; }
+  used() { return this.b.filter(x=>x.length>0).length; }
+  rebuild(arr) { this.b=Array.from({length:10},()=>[]); arr.forEach((n,i)=>this.set(n.artist,i)); }
+}
+
+// ── STATE ──
+const DEF=[
+  {title:"Blinding Lights", artist:"The Weeknd",     dur:"3:20"},
+  {title:"Levitating",      artist:"Dua Lipa",       dur:"3:23"},
+  {title:"Stay",            artist:"The Kid LAROI",  dur:"2:21"},
+  {title:"Cruel Summer",    artist:"Taylor Swift",   dur:"2:58"},
+  {title:"Good 4 U",        artist:"Olivia Rodrigo", dur:"2:58"},
+];
+
+const ll=new LinkedList();
+const ht=new HashTable();
+let cur=0, playing=true, ops=0, pv=0, ptimer=null, isTrav=false;
+
+DEF.forEach(s=>ll.append(s.title,s.artist,s.dur));
+
+// ── RENDER ──
+function renderLL() {
+  const arr=ll.toArr();
+  const track=document.getElementById('lln');
+  track.innerHTML='';
+
+  arr.forEach((n,i)=>{
+    const nw=document.createElement('div'); nw.className='nw';
+
+    if(i===0){
+      const hp=document.createElement('div'); hp.className='headpin'; hp.textContent='HEAD';
+      nw.appendChild(hp);
+    }
+
+    const nd=document.createElement('div');
+    nd.className='node'+(i===cur?' active':'');
+    nd.id='n'+i;
+    nd.onclick=()=>selectSong(i);
+    nd.innerHTML=`
+      <div class="nidx">[${i}]</div>
+      <div class="nsong">${n.title}</div>
+      <div class="nartist">${n.artist}</div>
+      <div class="ndur">${n.dur}</div>
+    `;
+    nw.appendChild(nd);
+    track.appendChild(nw);
+
+    // Arrow
+    const aw=document.createElement('div'); aw.className='narr'; aw.id='ar'+i;
+    aw.innerHTML=`<svg class="asv" viewBox="0 0 38 14"><line x1="0" y1="7" x2="28" y2="7"/><polygon points="28,3 38,7 28,11"/></svg>`;
+    if(i===arr.length-1){
+      const nb=document.createElement('div'); nb.className='nullbox'; nb.textContent='null';
+      aw.appendChild(nb);
+    }
+    track.appendChild(aw);
+  });
+
+  ht.rebuild(arr);
+  renderHT();
+  renderQueue(arr);
+  updateStats();
+}
+
+function renderHT() {
+  const g=document.getElementById('hb'); g.innerHTML='';
+  ht.b.forEach((bucket,i)=>{
+    const r=document.createElement('div');
+    r.className='hbr'+(bucket.length>0?' filled':''); r.id='hb'+i;
+    const idx=document.createElement('div'); idx.className='hidx'; idx.textContent=i;
+    const c=document.createElement('div'); c.className='hbc';
+    if(!bucket.length) c.innerHTML='<div class="hempty">empty</div>';
+    else bucket.forEach(([k,v])=>{
+      const a=document.createElement('div'); a.className='hartist'; a.textContent=k;
+      const m=document.createElement('div'); m.className='hmeta'; m.textContent='→ song index '+v;
+      c.appendChild(a); c.appendChild(m);
+    });
+    r.appendChild(idx); r.appendChild(c); g.appendChild(r);
+  });
+}
+
+function renderQueue(arr) {
+  const l=document.getElementById('ql'); l.innerHTML='';
+  arr.forEach((n,i)=>{
+    const qi=document.createElement('div');
+    qi.className='qi'+(i===cur?' active':''); qi.onclick=()=>selectSong(i);
+    qi.innerHTML=`
+      <div class="qnum${i===cur?' active':''}">${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div class="qtitle">${n.title}</div>
+        <div class="qartist">${n.artist}</div>
+      </div>
+    `;
+    l.appendChild(qi);
+  });
+}
+
+function updateNP() {
+  const arr=ll.toArr(); if(!arr.length) return;
+  const s=arr[cur];
+  document.getElementById('npTitle').textContent=s.title;
+  document.getElementById('npArtist').textContent=s.artist;
+  document.getElementById('td').textContent=s.dur;
+  document.getElementById('te').textContent='0:00';
+  resetProg();
+}
+
+function updateStats() {
+  document.getElementById('sn').textContent=ll.size;
+  document.getElementById('sc').textContent=cur;
+  document.getElementById('sbk').textContent=ht.used();
+  document.getElementById('so').textContent=ops;
+}
+
+function log(h) { document.getElementById('ol').innerHTML=h; }
+
+// ── ACTIONS ──
+function selectSong(i) {
+  cur=i; ops++;
+  renderLL(); updateNP();
+  log(`<span class="inf">→ node[${i}] selected: "${ll.toArr()[i].title}" — ${i} hop(s) from head</span>`);
+}
+
+function addSong() {
+  const t=document.getElementById('it').value.trim();
+  const a=document.getElementById('ia').value.trim();
+  if(!t||!a){ log('<span class="warn">⚠ Enter both song name and artist.</span>'); return; }
+  const d=`${Math.floor(Math.random()*2)+2}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}`;
+  ll.append(t,a,d); ops++;
+  document.getElementById('it').value=''; document.getElementById('ia').value='';
+  renderLL(); updateNP();
+  log(`<span class="ok">✓ Appended "${t}" to tail — size: ${ll.size}</span>`);
+  const nn=document.getElementById('n'+(ll.size-1));
+  if(nn){ nn.classList.add('pop'); setTimeout(()=>nn.classList.remove('pop'),400); }
+}
+
+function removeActive() {
+  if(!ll.size) return;
+  const removed=ll.toArr()[cur].title;
+  ll.removeAt(cur); ops++;
+  if(cur>=ll.size) cur=Math.max(0,ll.size-1);
+  renderLL(); updateNP();
+  log(`<span class="warn">✕ Removed "${removed}" — chain re-linked</span>`);
+}
+
+function togglePlay() {
+  playing=!playing;
+  document.getElementById('pb').textContent=playing?'⏸':'▶';
+  document.getElementById('npDot').style.animation=playing?'blink 1.4s infinite':'none';
+  document.getElementById('npDot').style.opacity=playing?'':'0.15';
+  if(playing) startProg(); else stopProg();
+}
+
+function nextSong() {
+  cur=cur<ll.size-1?cur+1:0; ops++;
+  renderLL(); updateNP();
+  log(`<span class="inf">→ node.next [index: ${cur}]</span>`);
+}
+
+function prevSong() {
+  cur=cur>0?cur-1:ll.size-1; ops++;
+  renderLL(); updateNP();
+}
+
+function shuffleSongs() {
+  const n=ll.size;
+  for(let i=n-1;i>0;i--) ll.swap(i,Math.floor(Math.random()*(i+1)));
+  cur=0; ops++;
+  renderLL(); updateNP();
+  log('<span class="ok">⇌ Playlist shuffled — nodes re-ordered</span>');
+}
+
+async function traverseAll() {
+  if(isTrav||!ll.size) return;
+  isTrav=true; document.getElementById('tb').disabled=true;
+  const arr=ll.toArr();
+  log('<span class="inf">// Traversal started — cur = head</span>');
+
+  for(let i=0;i<arr.length;i++){
+    const el=document.getElementById('n'+i);
+    if(el){ el.classList.add('tglow'); el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); setTimeout(()=>el.classList.remove('tglow'),900); }
+    const ae=document.getElementById('ar'+(i-1));
+    if(ae){ const sv=ae.querySelector('.asv'); if(sv){ sv.classList.add('lit'); setTimeout(()=>sv.classList.remove('lit'),600); } }
+    log(`<span class="inf">→ node[${i}]: "${arr[i].title}" → next: ${arr[i].next?'"'+arr[i].next.title+'"':'null'}</span>`);
+    await new Promise(r=>setTimeout(r,700));
+  }
+
+  log(`<span class="ok">✓ Traversal complete — ${arr.length} nodes visited, cur = null</span>`);
+  isTrav=false; document.getElementById('tb').disabled=false;
+}
+
+function htLookup() {
+  const q=document.getElementById('hts').value.trim();
+  const sb=document.getElementById('sb');
+  if(!q) return;
+  ops++; updateStats();
+  document.querySelectorAll('.hbr').forEach(r=>r.classList.remove('hit'));
+  const res=ht.get(q);
+  if(res){
+    sb.className='sbadge show found';
+    sb.textContent=`✓ "${q}" → bucket[${res.bucket}] → song index: ${res.val}`;
+    const row=document.getElementById('hb'+res.bucket);
+    if(row){ row.classList.add('hit'); row.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    log(`<span class="ok">⌕ Hash O(1): "${q}" → bucket[${res.bucket}], index ${res.val}</span>`);
+    selectSong(res.val);
+  } else {
+    sb.className='sbadge show miss';
+    sb.textContent=`✕ "${q}" not found in hash table`;
+    log(`<span class="warn">✕ Hash miss: "${q}" not found</span>`);
+  }
+}
+
+function resetAll() {
+  ll.head=null; ll.size=0;
+  DEF.forEach(s=>ll.append(s.title,s.artist,s.dur,s.emoji));
+  cur=0; ops=0; pv=0;
+  renderLL(); updateNP();
+  log('<span class="inf">↺ Playlist reset to defaults</span>');
+}
+
+// ── PROGRESS ──
+function startProg() {
+  stopProg();
+  ptimer=setInterval(()=>{
+    pv+=0.4; if(pv>100){ pv=0; nextSong(); return; }
+    document.getElementById('pf').style.width=pv+'%';
+    const arr=ll.toArr(); if(!arr.length) return;
+    const p=arr[cur].dur.split(':');
+    const tot=+p[0]*60+ +p[1];
+    const el=Math.floor((pv/100)*tot);
+    document.getElementById('te').textContent=`${Math.floor(el/60)}:${String(el%60).padStart(2,'0')}`;
+  },300);
+}
+
+function stopProg() { if(ptimer){ clearInterval(ptimer); ptimer=null; } }
+function resetProg() { pv=0; document.getElementById('pf').style.width='0%'; document.getElementById('te').textContent='0:00'; if(playing){ stopProg(); startProg(); } }
+
+function seekClick(e) {
+  const r=document.getElementById('pt').getBoundingClientRect();
+  pv=((e.clientX-r.left)/r.width)*100;
+  document.getElementById('pf').style.width=pv+'%';
+}
+
+function toggleHow() {
+  const b=document.getElementById('hwb');
+  const bd=document.getElementById('hwbd');
+  const open=bd.classList.toggle('open');
+  b.classList.toggle('open',open);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  if(e.code==='ArrowRight') nextSong();
+  if(e.code==='ArrowLeft') prevSong();
+});
+document.getElementById('it').addEventListener('keydown',e=>{ if(e.key==='Enter') addSong(); });
+document.getElementById('ia').addEventListener('keydown',e=>{ if(e.key==='Enter') addSong(); });
+document.getElementById('hts').addEventListener('keydown',e=>{ if(e.key==='Enter') htLookup(); });
+
+// ── INIT ──
+renderLL(); updateNP(); startProg();
+</script>
+</body>
+</html>
